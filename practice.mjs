@@ -2,7 +2,8 @@
 // Local practice harness for the Proof Gauntlet entrant contract.
 // One sample Find challenge, the same JSON Lines protocol as a scored run.
 //
-//   node practice.mjs node examples/scripted-agent.mjs
+//   node practice.mjs
+//   node practice.mjs node <your-agent.mjs>
 //   node practice.mjs --show-go
 //
 // No network, no account, no dependencies. The ranked Arena runs four hidden
@@ -11,6 +12,7 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { performance } from 'node:perf_hooks';
+import { fileURLToPath } from 'node:url';
 
 const LIMIT_MS = 150000;
 const MAX_CALLS = 24;
@@ -103,10 +105,11 @@ function finish(result, elapsed, exitCode) {
 }
 
 async function main() {
-  const args = process.argv.slice(2);
+  let args = process.argv.slice(2);
   if (args[0] === '--show-go') { showGo(); return; }
+  if (!args.length) args = ['node', fileURLToPath(new URL('./examples/scripted-agent.mjs', import.meta.url))];
   if (args.length < 2) {
-    console.error('Usage: node practice.mjs node <your-agent.mjs>   or   node practice.mjs --show-go');
+    console.error('Usage: node practice.mjs [node <your-agent.mjs>]   or   node practice.mjs --show-go');
     process.exit(2);
   }
   const referee = openReferee();

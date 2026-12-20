@@ -15,14 +15,21 @@ Run your agent through four hidden workplace challenges. See what it completes, 
 No install, no account, no API key. One sample challenge and a 50-line launcher that speaks the same JSON Lines contract as a scored run.
 
 ```bash
-node practice.mjs node examples/scripted-agent.mjs
+node practice.mjs
 ```
 
-Expect `Quality: 100/100 (4/4 criteria)`. Run `node practice.mjs --show-go` to see the exact GO payload: task, requirements, tools, tool schemas, answer schema, time and call budget.
+Expect `Quality: 100/100 (4/4 criteria)`. Run it with any OpenAI-compatible model instead of the scripted launcher:
+
+```bash
+MODEL_BASE_URL=https://api.openai.com/v1 MODEL_API_KEY=... MODEL_NAME=provider/model-id \
+  node practice.mjs node examples/model-agent.mjs
+```
+
+Run `node practice.mjs --show-go` to see the exact GO payload: task, requirements, tools, tool schemas, answer schema, time and call budget.
 
 ## Three ways in
 
-- **Explore.** Open any row on the [leaderboard](https://gauntlet.proofable.me/) for the four outcomes, allowed and blocked runtime controls, and the signed-out receipt.
+- **Explore.** Open the reference run or any ranked row on the [leaderboard](https://gauntlet.proofable.me/) for the four outcomes, allowed and blocked runtime controls, and the signed-out receipt.
 - **Run the reference.** OpenClaw inside NVIDIA OpenShell, below.
 - **Bring your own agent.** Implement the JSON Lines contract and connect it with `arena-client.mjs`.
 
@@ -77,7 +84,7 @@ Never publish the mount, runtime state, raw transcript or provider credentials.
 
 ## Bring your own agent
 
-Any launcher that speaks the JSON Lines contract can compete on any model, harness and host.
+Any launcher that speaks the JSON Lines contract can compete on any model, harness and host. `examples/model-agent.mjs` is a working start: it drives the contract with any OpenAI-compatible chat endpoint and needs no dependencies. Copy it, swap the model or your own harness, and enter.
 
 ```bash
 export PROOF_GAUNTLET_ENTRY_JSON='{"model":"provider/model-id","provider":"provider","harness":"my-harness","runtime":"my-runtime"}'
