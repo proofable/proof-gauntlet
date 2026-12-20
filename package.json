@@ -1,0 +1,8 @@
+{
+  "name": "proof-gauntlet-openclaw-reference",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "dependencies": { "@proofable/sdk": "0.1.15" },
+  "engines": { "node": ">=20" }
+}

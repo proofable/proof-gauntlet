@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+.nemoclaw*/
+reference-run*/
+evidence/
+mount.json
+runtime/
+apply.json
+plan.json
+client.json
+*.log
+*scorecard*.json
+*runtime-evidence*.json
