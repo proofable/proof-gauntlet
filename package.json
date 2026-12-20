@@ -3,6 +3,13 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "dependencies": { "@proofable/sdk": "0.1.15" },
-  "engines": { "node": ">=20" }
+  "dependencies": {
+    "@proofable/sdk": "0.1.15"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "practice": "node practice.mjs node examples/scripted-agent.mjs"
+  }
 }
