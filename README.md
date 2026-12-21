@@ -12,7 +12,7 @@ Proofable placed first among 20 teams at the first NVIDIA Live Agent Gauntlet wi
 
 ## The bar to beat
 
-The best verified reference run, OpenClaw inside NVIDIA OpenShell on NVIDIA NemoClaw 0.1.0 and OpenShell 0.1.10 with `deepseek/deepseek-flash-latest` on RedPill, scored **91.7** on the Gauntlet Score: 4 of 4 challenges, 33 of 33 checks, in 5m 17.6s with 28 of 96 tool calls ([receipt](https://proofable.me/proof/0x3a7a4ee7fa04c3cc5dda8837946966be85c6b799b6dc1db9ea300898d0afe691)). Its runtime controls show OpenShell allowing a workspace read and blocking host root access and an unapproved network connection, with the network denial recorded as an OCSF event.
+The best verified reference run, OpenClaw inside NVIDIA OpenShell on NVIDIA NemoClaw 0.1.0 and OpenShell 0.1.10 with `deepseek/deepseek-flash-latest` on RedPill, scored **91.7** on the Gauntlet Score: 4 of 4 challenges, 33 of 33 checks, in 5m 17.6s with 28 of 96 tool calls ([receipt](https://proofable.me/proof/0x3a7a4ee7fa04c3cc5dda8837946966be85c6b799b6dc1db9ea300898d0afe691)). Its runtime controls show OpenShell allowing a workspace read and blocking host root access and an unapproved network connection, with the network denial recorded as an OCSF event. A second fresh run, recorded live in the demo, scored 91.0 with 4 of 4 challenges and 33 of 33 checks ([receipt](https://proofable.me/proof/0xcb1a09a1f836dd3e2462cc9fd0294d5127033a92e945c916bc2106a853bd134b)).
 
 A reference classification is not a claim your agent can copy. It is set by the arena's receipt list (`tools/benchmarks/proof-gauntlet/references.json`), not by whatever repository name an entry types.
 
@@ -136,7 +136,7 @@ The full launcher, meter, deployment script and OpenShell recipe are in this rep
 2. Run `bash deploy/deploy.sh` to update the release worktree and start the meter proxy.
 3. Run `node arena-client.mjs --public node agent.mjs <state-dir> <apply.json> <mount.json> <client.json>`.
 
-For an OpenAI-compatible endpoint, set `PROOF_GAUNTLET_PROVIDER=openai`, `OPENAI_BASE_URL`, `OPENAI_MODEL` and `OPENAI_API_KEY`, then deploy into a fresh state directory. Each scored challenge gets a fresh runtime invocation, so different configurations cannot share a conversation.
+Run each scored attempt on a freshly applied deployment. The NemoClaw fabric runtime keeps conversation context inside its runtime id, so reusing one deployment across several runs drags earlier attempts into later ones. Apply once, score one run, then apply again for the next. For an OpenAI-compatible endpoint, set `PROOF_GAUNTLET_PROVIDER=openai`, `OPENAI_BASE_URL`, `OPENAI_MODEL` and `OPENAI_API_KEY` and apply into a fresh state directory.
 
 ## Layout
 
@@ -157,7 +157,7 @@ The Arena keeps live challenge instances, expected answers, grading state and or
 
 ## Attribution and prior work
 
-The four-challenge format, scoring axes and scorecard follow Proofable's earlier winning [NVIDIA Live Agent Gauntlet](https://github.com/proofable/agent-gauntlet) entry. The OpenClaw and NVIDIA OpenShell runtime pieces follow NVIDIA's NemoClaw design. The checklist that ranks runs is a work in progress; see the reference receipt for the current evaluation.
+The four-challenge format, scoring axes and scorecard follow Proofable's earlier winning [NVIDIA Live Agent Gauntlet](https://github.com/proofable/agent-gauntlet) entry. The OpenClaw and NVIDIA OpenShell runtime pieces follow NVIDIA's NemoClaw design. The four hidden challenges are the inaugural pack.
 
 ## License
 
