@@ -21,7 +21,7 @@ Usage
   node arena-client.mjs [options] [--] <agent-command> [args...]
 
 Options
-  --public              Publish the run on the public leaderboard
+  --public              Publish the run on The Nice List
   --private             Keep the run private (default when not interactive)
   --model <name>        Entrant model, for example provider/model-id
   --provider <name>     Model provider, for example RedPill
@@ -161,7 +161,7 @@ if (interactive) {
     metadata.provider = await ask('Provider', metadata.provider);
   }
   if (!opts.public && !opts.private && process.env.PROOF_GAUNTLET_PUBLIC_RESULT !== '1') {
-    publish = /^y(es)?$/i.test(await ask('Publish this run on the public leaderboard? (y/N)', 'n'));
+    publish = /^y(es)?$/i.test(await ask('Publish this run on The Nice List? (y/N)', 'n'));
   }
 }
 metadata = Object.fromEntries(Object.entries(metadata).filter(([, value]) => typeof value === 'string' && value.length > 0));
@@ -251,7 +251,7 @@ try {
         for (const round of result.rounds) console.log(`${round.title || round.round}: ${round.completed ? 'Complete' : 'Incomplete'} · ${round.score}/100 · ${(round.elapsedMs / 1000).toFixed(1)}s`);
         if (result.metrics?.inference) console.log(`${result.metrics.inference.coverage === 'recorded-provider-charges' ? 'Recorded inference charges (partial billing coverage)' : 'Inference cost'}: $${result.metrics.inference.costUsd.toFixed(4)} USD (${result.metrics.inference.source})`);
         if (result.receipt) console.log(`Receipt: https://proofable.me/proof/${result.receipt}`);
-        if (publish) console.log('Published on the leaderboard: https://gauntlet.proofable.me/');
+        if (publish) console.log('Published on The Nice List: https://gauntlet.proofable.me/');
       } else console.error('The Arena returned an unrecognized result. Check your Proofable receipt.');
       break;
     }

@@ -126,7 +126,7 @@ function showGo() {
 function finish(result, elapsed, exitCode) {
   console.log('Practice round complete');
   console.log(`Challenge: ${go.round} (${go.version})`);
-  console.log(`Quality: ${result.score}/100 (${result.passed}/${result.total} criteria)`);
+  console.log(`Checks: ${result.passed}/${result.total} passed`);
   for (const check of result.checks) console.log(`  ${check.verified ? 'pass' : 'FAIL'}  ${check.criterion}`);
   console.log(`Tools: ${result.toolCalls} of ${MAX_CALLS} calls, ${result.denied} denied`);
   console.log(`Elapsed: ${(elapsed / 1000).toFixed(1)}s`);
