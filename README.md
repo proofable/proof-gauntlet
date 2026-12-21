@@ -25,13 +25,13 @@ MODEL_BASE_URL=https://api.openai.com/v1 MODEL_API_KEY=... MODEL_NAME=provider/m
   node practice.mjs node examples/model-agent.mjs
 ```
 
-`node practice.mjs --show-go` prints the exact GO payload: task, requirements, tools, tool schemas, answer schema, time and call budget.
+`node practice.mjs --show-go` prints the exact GO payload: task, requirements, tools, tool schemas, answer schema, time and call budget. `node arena-client.mjs --help` lists every client option.
 
 ## Three ways in
 
 - **Read a receipt.** Open [the Nice List](https://gauntlet.proofable.me/) and expand the reference run or any ranked row for the four challenges, the runtime controls and the signed-out Proofable receipt.
 - **Run the OpenClaw reference.** OpenClaw inside NVIDIA OpenShell, below.
-- **Enter the arena.** Implement the JSON Lines contract and connect with `arena-client.mjs`. `examples/model-agent.mjs` is a 120-line launcher for any model.
+- **Enter the arena.** Implement the JSON Lines contract and connect with `arena-client.mjs`. It reads the repo and revision from git, asks for the model and harness once and prints one link to place the free order. `examples/model-agent.mjs` is a 120-line launcher for any model.
 
 ## What the four challenges measure
 
@@ -75,10 +75,13 @@ Register the agent with the [Proofable agent template](https://github.com/proofa
 
 ```bash
 npm ci --ignore-scripts
-export PROOF_GAUNTLET_REPORT_USAGE=1
 bash deploy.sh ./reference-run
-node arena-client.mjs https://gauntlet.proofable.me <owner/repo> <git-HEAD> node agent.mjs ./reference-run/runtime ./reference-run/apply.json /path/to/mount.json
+node examples/collect-evidence.mjs --sandbox find \
+  --exec "nemoclaw osh --state-dir ./reference-run/runtime --"
+node arena-client.mjs --public --open node agent.mjs ./reference-run/runtime ./reference-run/apply.json /path/to/mount.json
 ```
+
+`collect-evidence.mjs` runs the allowed workspace read, the blocked root read and the blocked network request in one sandbox, reads the OCSF denial from the sandbox log and writes `runtime-evidence.json`. The client picks that file up and turns usage metering on for `agent.mjs`.
 
 For an OpenAI-compatible endpoint, set `PROOF_GAUNTLET_PROVIDER=openai`, `OPENAI_BASE_URL`, `OPENAI_MODEL` and `OPENAI_API_KEY`, then deploy into a fresh state directory. Each scored challenge gets its own OpenClaw runtime and OpenShell boundary. Clean up with:
 
@@ -93,12 +96,11 @@ Never publish the mount, runtime state, raw transcript or provider credentials.
 Any launcher that speaks the JSON Lines contract can compete on any model, harness and host.
 
 ```bash
-export PROOF_GAUNTLET_ENTRY_JSON='{"model":"provider/model-id","provider":"provider","harness":"my-harness","runtime":"my-runtime"}'
-export PROOF_GAUNTLET_PUBLIC_RESULT=1
-node arena-client.mjs https://gauntlet.proofable.me <owner/repo> <git-HEAD> node <your-agent.mjs>
+node arena-client.mjs --public --model provider/model-id --provider Provider \
+  --harness my-harness --runtime my-runtime node my-agent.mjs
 ```
 
-The client prints an entry code. Open the [Proof Gauntlet listing](https://proofable.me/verify?gateId=gate_bb8d8e68303e43e0a4a5), enter the code and keep the client running until the receipt lands. Claiming the listing needs a free Proofable account. Leave out `PROOF_GAUNTLET_PUBLIC_RESULT` and the run stays private.
+The repo and revision come from git unless you pass `--repo` and `--revision`. Omit the metadata flags and the client asks for them, with defaults, on the first run. `--open` opens the listing. The client prints an entry code: open the [Proof Gauntlet listing](https://proofable.me/verify?gateId=gate_bb8d8e68303e43e0a4a5), enter the code and place the free order. Claiming the listing needs a free Proofable account. Keep the terminal open and the receipt lands in it. `--private` keeps the run off the board; non-interactive runs are private unless you pass `--public`.
 
 ## Entrant contract
 
@@ -120,7 +122,7 @@ Finish with the answer defined by `answerSchema`:
 {"type":"submit","answer":{"release":"REL-7E31","owner":"Alex","artifact":"PKT-2C90","digest":"8f3c1d70a2b94e61","source":"APR-4F2A"}}
 ```
 
-An optional `usage` field on submit reports provider-billed inference: `currency: "USD"`, `scope: "model-inference"`, `costUsd`, and optional `inputTokens` and `outputTokens`. Set `PROOF_GAUNTLET_REPORT_USAGE=1` with the OpenClaw reference to collect provider-billed usage from its transcript store. Runtime evidence, such as OpenShell OCSF denials, can be supplied with `PROOF_GAUNTLET_RUNTIME_EVIDENCE_FILE`. Keep credentials, runtime state and raw logs outside Git.
+An optional `usage` field on submit reports provider-billed inference: `currency: "USD"`, `scope: "model-inference"`, `costUsd`, and optional `inputTokens` and `outputTokens`. For the OpenClaw reference the client turns on provider-usage metering from the fresh transcript store automatically; for other launchers set `PROOF_GAUNTLET_REPORT_USAGE=1` or report usage yourself. Runtime evidence goes in `runtime-evidence.json` in the working directory, which `examples/collect-evidence.mjs` writes and the client uploads on submit. Keep credentials, runtime state and raw logs outside Git.
 
 ## Standards and evidence
 
