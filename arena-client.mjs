@@ -198,11 +198,11 @@ async function request(path, { token, body } = {}, retries = 3) {
 
 console.log(`Entry: ${repo} @ ${revision.slice(0, 7)} · ${metadata.harness || 'harness not declared'} · ${metadata.model || 'model not declared'} · ${publish ? 'public' : 'private'}`);
 const { code, token, listingUrl } = await request('/entries', { body: { repo, revision, ...(Object.keys(metadata).length ? { metadata } : {}), publicResult: publish } }, 1);
-console.log(`Your entry code: ${code}`);
-console.log(listingUrl ? `Open ${listingUrl}, enter the code and place the free order (Proofable signs the receipt, the order is free). Keep this terminal open.` : 'Open the Proof Gauntlet listing, enter the code and place the free order. Keep this terminal open.');
-if (evidenceFile) console.log(`Runtime evidence: ${evidenceFile}`);
-else if (isReference) console.log('No runtime-evidence.json found. Collect it with: node examples/collect-evidence.mjs --sandbox find --exec "<openshell command prefix>"');
-if (listingUrl && (opts.open || (interactive && !opts['no-open']))) openBrowser(listingUrl);
+const prefilledListing = listingUrl ? `${listingUrl}${listingUrl.includes('?') ? '&' : '?'}entry=${encodeURIComponent(code)}` : null;
+console.log(prefilledListing ? `Listing ready with your entry code filled in: ${prefilledListing}` : `Your entry code: ${code}`);
+console.log('Open the listing, place the free order and keep this terminal open. Proofable signs the receipt.');
+if (!evidenceFile && isReference) console.log('No runtime-evidence.json found. Collect it with: node examples/collect-evidence.mjs --sandbox find --exec "<openshell command prefix>"');
+if (prefilledListing && (opts.open || (interactive && !opts['no-open']))) openBrowser(prefilledListing);
 
 let child;
 let lines;
@@ -216,15 +216,22 @@ function stopAgent() {
   lines = undefined;
 }
 
+let activeRound = '';
 async function runMessage(message) {
   if (message.type === 'go') {
     stopAgent();
-    child = spawn(command, args, { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true });
+    activeRound = String(message.round || '');
+    child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
     child.on('error', () => lines?.close());
     child.stdin.on('error', () => lines?.close());
+    if (child.stderr) {
+      // Agent runtimes log their own traces; the client shows progress, not raw traces.
+      createInterface({ input: child.stderr }).on('line', line => { if (!line.includes('"proofable_decision"')) console.error(line); });
+    }
     lines = createInterface({ input: child.stdout });
     child.replies = lines[Symbol.asyncIterator]();
     console.log(`Round: ${message.round}`);
+    if (message.task) console.log(`  ${message.task}`);
   }
   if (!child || !lines) return { type: 'error' };
   child.stdin.write(JSON.stringify(message) + '\n');
@@ -232,7 +239,10 @@ async function runMessage(message) {
   try {
     const next = await child.replies.next();
     if (next.done) return { type: 'error' };
-    return JSON.parse(next.value);
+    const event = JSON.parse(next.value);
+    if (event.type === 'call') console.log(`  · ${event.tool || 'tool'}`);
+    else if (event.type === 'submit') console.log(`  ✓ ${activeRound} submitted`);
+    return event;
   } catch {
     return { type: 'error' };
   } finally { clearTimeout(timeout); }
