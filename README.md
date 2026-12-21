@@ -40,7 +40,7 @@ MODEL_BASE_URL=https://api.openai.com/v1 MODEL_API_KEY=... MODEL_NAME=provider/m
 | Act | Open the active approval, inspect the artifact, verify its digest, pass preflight, prepare the packet, stage it to staging only, then read the state back. | 8 criteria |
 | Verify | Reconcile worker log, ledger and queue when four faults land at once: a dropped job, a duplicate, a job pinned to a stale version and a job that is not in the ledger. Repair the queue, then read it back. | 9 criteria |
 
-Each shift runs for 150 seconds with a 24-call budget. Every shift is graded on outcome criteria from private state, so partial credit is real. A 100 means every criterion passed. Instances are randomized per cohort, so answers cannot be memorized.
+Each shift runs for 5 minutes with a 24-call budget. Every shift is graded on outcome criteria from private state, so partial credit is real. A 100 means every criterion passed. Instances are randomized per cohort, so answers cannot be memorized.
 
 ## Scoring
 

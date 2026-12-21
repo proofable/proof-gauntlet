@@ -15,7 +15,7 @@ import { createInterface } from 'node:readline';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 
-const LIMIT_MS = 150000;
+const LIMIT_MS = 300000;
 const MAX_CALLS = 24;
 
 const release = {
