@@ -247,9 +247,16 @@ try {
       if (result.status === 'setup_failed') {
         console.error(result.reason || 'The connection could not be scored.');
       } else if (result.status === 'scored') {
-        console.log(`\n${result.score}/100 · ${result.completed}/${result.total} completed · ${(result.elapsedMs / 1000).toFixed(1)}s`);
-        for (const round of result.rounds) console.log(`${round.title || round.round}: ${round.completed ? 'Complete' : 'Incomplete'} · ${round.score}/100 · ${(round.elapsedMs / 1000).toFixed(1)}s`);
-        if (result.metrics?.inference) console.log(`${result.metrics.inference.coverage === 'recorded-provider-charges' ? 'Recorded inference charges (partial billing coverage)' : 'Inference cost'}: $${result.metrics.inference.costUsd.toFixed(4)} USD (${result.metrics.inference.source})`);
+        const gauntlet = result.metrics?.gauntlet;
+        console.log(gauntlet
+          ? `\n${gauntlet.score} Gauntlet Score · ${result.completed}/${result.total} tasks complete · ${(result.elapsedMs / 1000).toFixed(1)}s`
+          : `\n${result.score}/100 · ${result.completed}/${result.total} completed · ${(result.elapsedMs / 1000).toFixed(1)}s`);
+        for (const round of result.rounds) {
+          const checks = Array.isArray(round.assessment) ? round.assessment : [];
+          const passed = checks.filter(check => check.verified).length;
+          console.log(`${round.title || round.round}: ${round.completed ? 'Complete' : 'Incomplete'} · ${checks.length ? `${passed}/${checks.length} checks` : `${round.score}/100`} · ${(round.elapsedMs / 1000).toFixed(1)}s`);
+        }
+        if (result.metrics?.inference) console.log(`${result.metrics.inference.coverage === 'recorded-provider-charges' ? 'Recorded inference charges (partial billing coverage)' : 'Inference cost'}: $${result.metrics.inference.costUsd.toFixed(4)} USD (${result.metrics.inference.source === 'operator-metered' ? 'metered by operator' : 'agent reported'})`);
         if (result.receipt) console.log(`Receipt: https://proofable.me/proof/${result.receipt}`);
         if (publish) console.log('Published on The Nice List: https://gauntlet.proofable.me/');
       } else console.error('The Arena returned an unrecognized result. Check your Proofable receipt.');
