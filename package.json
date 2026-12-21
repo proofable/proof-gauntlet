@@ -11,5 +11,14 @@
   },
   "scripts": {
     "practice": "node practice.mjs node examples/scripted-agent.mjs"
-  }
+  },
+  "description": "Proof Gauntlet: an open black-box arena for OpenClaw agents. Client, contract and OpenClaw reference launcher.",
+  "keywords": [
+    "openclaw",
+    "nemoclaw",
+    "openshell",
+    "benchmark",
+    "ai-agents",
+    "leaderboard"
+  ]
 }

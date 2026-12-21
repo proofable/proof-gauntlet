@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Local practice harness for the Proof Gauntlet entrant contract.
+// Local practice harness for the Proof Gauntlet agent contract.
 // One sample Find challenge, the same JSON Lines protocol as a scored run.
 //
 //   node practice.mjs
