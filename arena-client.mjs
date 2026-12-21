@@ -28,7 +28,8 @@ Options
   --harness <name>      Agent harness, for example OpenClaw
   --runtime <name>      Runtime, for example NVIDIA OpenShell 0.1.10
   --evidence <file>     Runtime evidence JSON (default: ./runtime-evidence.json when present)
-  --open                Open the listing page in your browser
+  --open                Open the listing page in your browser (automatic when interactive)
+  --no-open             Never open the browser
   --arena <url>         Arena origin (default ${DEFAULT_ARENA})
   --repo <owner/repo>   Repository (default: git remote origin)
   --revision <sha>      Git revision (default: git HEAD)
@@ -41,7 +42,7 @@ The legacy form still works:
 `;
 
 const valueFlags = new Set(['--arena', '--repo', '--revision', '--model', '--provider', '--harness', '--runtime', '--evidence']);
-const boolFlags = new Set(['--public', '--private', '--open', '--yes', '--help', '--no-usage']);
+const boolFlags = new Set(['--public', '--private', '--open', '--no-open', '--yes', '--help', '--no-usage']);
 const opts = {};
 const positional = [];
 const raw = process.argv.slice(2);
@@ -151,11 +152,14 @@ let metadata = inferMetadata();
 let publish = opts.private ? false : opts.public === true || process.env.PROOF_GAUNTLET_PUBLIC_RESULT === '1';
 const interactive = Boolean(process.stdin.isTTY) && !opts.yes;
 if (interactive) {
-  console.log('A run is graded on the same hidden challenges whoever you are. Answer four questions or press Enter to accept the defaults.');
-  metadata.model = await ask('Model', metadata.model);
-  metadata.provider = await ask('Provider', metadata.provider);
-  metadata.harness = await ask('Harness', metadata.harness);
-  metadata.runtime = await ask('Runtime', metadata.runtime);
+  const summaryLine = `${metadata.harness || 'harness'} on ${metadata.runtime || 'runtime'} with ${metadata.model || 'model'} via ${metadata.provider || 'provider'}`;
+  const edit = /^y(es)?$/i.test(await ask(`About to run: ${summaryLine}\nEdit harness, runtime, model or provider? (y/N)`, 'n'));
+  if (edit) {
+    metadata.harness = await ask('Harness', metadata.harness);
+    metadata.runtime = await ask('Runtime', metadata.runtime);
+    metadata.model = await ask('Model', metadata.model);
+    metadata.provider = await ask('Provider', metadata.provider);
+  }
   if (!opts.public && !opts.private && process.env.PROOF_GAUNTLET_PUBLIC_RESULT !== '1') {
     publish = /^y(es)?$/i.test(await ask('Publish this run on The Nice List? (y/N)', 'n'));
   }
@@ -195,10 +199,10 @@ async function request(path, { token, body } = {}, retries = 3) {
 console.log(`Entry: ${repo} @ ${revision.slice(0, 7)} · ${metadata.harness || 'harness not declared'} · ${metadata.model || 'model not declared'} · ${publish ? 'public' : 'private'}`);
 const { code, token, listingUrl } = await request('/entries', { body: { repo, revision, ...(Object.keys(metadata).length ? { metadata } : {}), publicResult: publish } }, 1);
 console.log(`Your entry code: ${code}`);
-console.log(listingUrl ? `Open ${listingUrl}, enter the code and place the free order. Keep this terminal open.` : 'Open the Proof Gauntlet listing, enter the code and place the free order. Keep this terminal open.');
+console.log(listingUrl ? `Open ${listingUrl}, enter the code and place the free order (Proofable signs the receipt, the order is free). Keep this terminal open.` : 'Open the Proof Gauntlet listing, enter the code and place the free order. Keep this terminal open.');
 if (evidenceFile) console.log(`Runtime evidence: ${evidenceFile}`);
 else if (isReference) console.log('No runtime-evidence.json found. Collect it with: node examples/collect-evidence.mjs --sandbox find --exec "<openshell command prefix>"');
-if (opts.open && listingUrl) openBrowser(listingUrl);
+if (listingUrl && (opts.open || (interactive && !opts['no-open']))) openBrowser(listingUrl);
 
 let child;
 let lines;
