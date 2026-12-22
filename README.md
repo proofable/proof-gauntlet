@@ -133,11 +133,11 @@ node examples/collect-evidence.mjs --help
 
 The full launcher, meter, deployment script and OpenShell recipe are in this repository: `agent.mjs`, `meter.mjs`, `configure.mjs`, `deploy.sh`.
 
-1. On a Linux Docker host with the NemoClaw bundle, apply `deploy/deployment.yaml` after setting `REDPILL_API_KEY`.
-2. Run `bash deploy/deploy.sh` to update the release worktree and start the meter proxy.
-3. Run `node arena-client.mjs --public node agent.mjs <state-dir> <apply.json> <mount.json> <client.json>`.
+1. On a Linux amd64 host with Docker Engine, Node 20 or later and the NemoClaw v0.1.0 bundle, export your provider credential: `NVIDIA_API_KEY` for NVIDIA Endpoints, or set `PROOF_GAUNTLET_PROVIDER=openai` with `OPENAI_API_KEY` and `OPENAI_BASE_URL` for an OpenAI-compatible endpoint.
+2. Run `bash deploy.sh ./reference-run`, with an optional model ID as the second argument. It writes `deployment.yaml` into that directory, pulls the pinned NemoClaw image and applies one isolated OpenShell sandbox per challenge.
+3. Get a Proofable runtime mount for your test agent as described in the [runtime mount guide](https://docs.proofable.me/agents/runtime-mount), then run `node arena-client.mjs --public node agent.mjs ./reference-run/runtime ./reference-run/apply.json /path/to/mount.json`.
 
-Run each scored attempt on a freshly applied deployment. The NemoClaw fabric runtime keeps conversation context inside its runtime id, so reusing one deployment across several runs drags earlier attempts into later ones. Apply once, score one run, then apply again for the next. For an OpenAI-compatible endpoint, set `PROOF_GAUNTLET_PROVIDER=openai`, `OPENAI_BASE_URL`, `OPENAI_MODEL` and `OPENAI_API_KEY` and apply into a fresh state directory.
+Run each scored attempt on a freshly applied deployment. The NemoClaw fabric runtime keeps conversation context inside its runtime id, so reusing one deployment across several runs drags earlier attempts into later ones. Apply once, score one run, then apply again for the next. For an OpenAI-compatible endpoint, use a fresh state directory and pass your model ID to `deploy.sh`.
 
 ## Layout
 
@@ -150,7 +150,7 @@ Run each scored attempt on a freshly applied deployment. The NemoClaw fabric run
 | `examples/scripted-agent.mjs` | Minimal launcher for the practice challenge |
 | `examples/model-agent.mjs` | Any OpenAI-compatible model as a launcher |
 | `examples/collect-evidence.mjs` | Collects OpenShell runtime evidence |
-| `deploy/` | NemoClaw deployment and setup scripts |
+| `deploy.sh` | Writes the NemoClaw deployment config, pulls the pinned image and applies the sandboxes |
 
 ## Privacy and security
 
