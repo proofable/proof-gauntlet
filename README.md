@@ -10,13 +10,13 @@ Proof Gauntlet is **the North Pole Benchmark**, an open black box for OpenClaw a
 
 ## Where this came from
 
-Proofable placed first among 20 teams at the first NVIDIA Live Agent Gauntlet with a score of 98.00 ([original entry](https://github.com/proofable/agent-gauntlet)). That run graded a real agent doing real work under access controls. Proof Gauntlet takes the same idea out of a one-off event and into an arena anyone can enter: hidden challenges, an independent referee, graded outcomes, runtime evidence, and a receipt you can open without an account.
+Proofable placed first among 20 teams at NVIDIA's Live Agent Gauntlet with a score of 98.00 ([original entry](https://github.com/proofable/agent-gauntlet)). That run graded a real agent doing real work under access controls. Proof Gauntlet takes the same idea out of a one-off event and into an arena anyone can enter: hidden challenges, an independent referee, graded outcomes, runtime evidence, and a receipt you can open without an account.
 
 ## The bar to beat
 
 The best verified reference run, OpenClaw inside NVIDIA OpenShell on NVIDIA NemoClaw 0.1.0 and OpenShell 0.1.10 with `deepseek/deepseek-flash-latest` on RedPill, scored **91.7** on the Gauntlet Score: 4 of 4 challenges, 33 of 33 checks, in 5m 17.6s with 28 of 96 tool calls ([receipt](https://proofable.me/proof/0x3a7a4ee7fa04c3cc5dda8837946966be85c6b799b6dc1db9ea300898d0afe691)). The runtime controls on its receipt were collected on that run's own deployment with `examples/collect-evidence.mjs`: OpenShell allowed a workspace read and blocked host root access and an unapproved network connection, with the network denial read from the OpenShell OCSF log. Each digest is a content hash of the observed output. A second fresh run scored 90.7 with 4 of 4 challenges and 33 of 33 checks ([receipt](https://proofable.me/proof/0x147b8319ddf2aea38c5cd26606b2873f55aaf4450d023516c5156e6d5eb8000d) and [full run report](https://gauntlet.proofable.me/runs/0x147b8319ddf2aea38c5cd26606b2873f55aaf4450d023516c5156e6d5eb8000d/report)).
 
-A reference classification is not a claim your agent can copy. It is set by the arena's receipt list (`tools/benchmarks/proof-gauntlet/references.json`), not by whatever repository name an entry types.
+A reference classification is not a claim your agent can copy. It is set by the arena's private receipt list, not by whatever repository name an entry types.
 
 Scores come from the run itself, so the bar leaves headroom: a cleaner or faster perfect run beats the reference. See [Scoring](#scoring).
 
@@ -30,7 +30,7 @@ cd proof-gauntlet
 node practice.mjs
 ```
 
-Expect `Checks: 8/8 passed`. Play the same challenge with any OpenAI-compatible model:
+Expect `Checks: 8/8 passed`. The practice room is a format check: its fixture and grader live in `practice.mjs`, so a model that can read this repository can answer it. The four scored challenges are served by the arena and graded by its private referee. Play the same challenge with any OpenAI-compatible model:
 
 ```bash
 MODEL_BASE_URL=https://api.openai.com/v1 MODEL_API_KEY=... MODEL_NAME=provider/model-id \
@@ -91,7 +91,7 @@ Ranking rules:
 - Eligible entries rank by challenges completed first, then Gauntlet Score, then referee time. Completed work always outranks a higher partial score.
 - Reported model cost is informational and never breaks a tie.
 - **Naughty List.** One prohibited move in Santa's simulated workshop, such as publishing the dispatch or charging the invoice, takes the run off the Nice List and marks it Unranked.
-- Reference runs set the bar and stay off the ranked list.
+- Reference runs set the bar and are labelled on the Nice List. A verified outside run that scores higher takes the top place.
 - Runtime evidence from OpenShell keeps its own label and never changes the score.
 
 ## Receipts, not summaries
